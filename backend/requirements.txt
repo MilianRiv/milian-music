@@ -1,0 +1,7 @@
+# Backend local de Milian Music
+ytmusicapi>=1.12
+yt-dlp[default]>=2026.12   # incluye yt-dlp-ejs (resolver retos JS de YouTube)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+requests>=2.32
+secretstorage>=3.3         # leer cookies cifradas del navegador (GNOME Keyring / KWallet)

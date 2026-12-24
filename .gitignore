@@ -1,0 +1,21 @@
+# --- Credenciales y datos de la cuenta: NUNCA subir ---
+backend/browser.json
+backend/cookies.txt
+backend/source.json
+*.cookies
+*.har
+
+# --- Entornos y compilados ---
+backend/.venv/
+__pycache__/
+*.pyc
+dist/
+app/build/
+app/.dart_tool/
+app/linux/flutter/ephemeral/
+
+# --- Editor / herramientas locales ---
+.idea/
+*.iml
+.vscode/
+mise.local.toml
