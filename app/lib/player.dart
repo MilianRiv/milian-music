@@ -8,6 +8,7 @@ import 'package:media_kit/media_kit.dart' hide Track;
 import 'package:media_kit_video/media_kit_video.dart';
 
 import 'api.dart';
+import 'env.dart';
 
 enum LoopMode { off, all, one }
 
@@ -104,6 +105,14 @@ class PlayerController extends ChangeNotifier {
     index = start.clamp(0, queue.length - 1);
     await _load();
     if (radio && autoRadioEnabled()) unawaited(_extendWithRadio());
+  }
+
+  /// Prepara una cola en pausa, lista para pulsar reproducir (demo web).
+  Future<void> cueList(List<Track> tracks) async {
+    if (tracks.isEmpty || current != null) return;
+    queue = List.of(tracks);
+    index = 0;
+    await _load(play: false);
   }
 
   /// Reproduce una sola canción y arma la cola como "radio" de esa canción.
@@ -242,7 +251,7 @@ class PlayerController extends ChangeNotifier {
     _setLike(t.videoId, newStatus);
     notifyListeners();
     // Pruebas: no tocar los "Me gusta" reales de la cuenta.
-    if (Platform.environment['MILIAN_MUSIC_NOLIKEAPI'] != null) return;
+    if (env('MILIAN_MUSIC_NOLIKEAPI') != null) return;
     try {
       await Api.instance.rate(t.videoId, newStatus);
     } catch (e) {
@@ -341,7 +350,8 @@ class PlayerController extends ChangeNotifier {
       await player.open(Media(v.videoUrl!, httpHeaders: v.headers, start: startAt), play: play);
       if (v.audioUrl != null) {
         // El audio va en otro stream: se añade como pista externa sincronizada.
-        await (player.platform as NativePlayer).command(['audio-add', v.audioUrl!, 'select']);
+        // Solo escritorio (mpv); en la web no hay videoclips.
+        await (player.platform as dynamic).command(['audio-add', v.audioUrl!, 'select']);
       }
       return true;
     } catch (_) {
@@ -387,7 +397,7 @@ class PlayerController extends ChangeNotifier {
   // ---------- sesión: se retoma donde lo dejaste ----------
 
   static File get _sessionFile =>
-      File('${Platform.environment['HOME']}/.config/milian-music/session.json');
+      File('${env('HOME')}/.config/milian-music/session.json');
 
   void _saveSession() {
     if (current == null) return;

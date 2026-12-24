@@ -13,15 +13,18 @@ import 'settings.dart';
 import 'theme.dart';
 import 'ui/player_bar.dart';
 import 'ui/shell.dart';
+import 'env.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Depuración: MILIAN_MUSIC_SLOWANIM=10 ralentiza las animaciones.
-  final slow = double.tryParse(Platform.environment['MILIAN_MUSIC_SLOWANIM'] ?? '');
+  final slow = double.tryParse(env('MILIAN_MUSIC_SLOWANIM') ?? '');
   if (slow != null) timeDilation = slow;
   MediaKit.ensureInitialized();
-  await _ensureBackend();
-  Api.instance.restartBackend = _restartBackend;
+  if (!webDemo) {
+    await _ensureBackend();
+    Api.instance.restartBackend = _restartBackend;
+  }
 
   final settings = AppSettings.instance;
   await settings.load();
@@ -39,10 +42,12 @@ Future<void> main() async {
     settings.setDynamicSeed(c);
   });
 
-  try {
-    Mpris(controller);
-  } catch (e) {
-    debugPrint('MPRIS no disponible: $e');
+  if (!webDemo) {
+    try {
+      Mpris(controller);
+    } catch (e) {
+      debugPrint('MPRIS no disponible: $e');
+    }
   }
 
   runApp(MultiProvider(
@@ -86,9 +91,9 @@ DateTime? _lastSpawn;
 /// instalación en ~/.local/share/milian-music/backend.
 String? findBackendDir() {
   final exeDir = File(Platform.resolvedExecutable).parent.path;
-  final home = Platform.environment['HOME'] ?? '';
+  final home = env('HOME') ?? '';
   final candidates = [
-    ?Platform.environment['YTM_BACKEND_DIR'],
+    ?env('YTM_BACKEND_DIR'),
     '$exeDir/backend',
     '$exeDir/../backend',
     '$exeDir/../../../../../backend',
@@ -162,7 +167,7 @@ class MusicApp extends StatelessWidget {
     final s = context.watch<AppSettings>();
     final theme = s.theme;
     return MaterialApp(
-      title: 'Música',
+      title: webDemo ? 'Milian Music · Demo' : 'Música',
       debugShowCheckedModeBanner: false,
       theme: theme,
       themeAnimationDuration: const Duration(milliseconds: 350),

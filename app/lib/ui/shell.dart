@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -18,6 +17,8 @@ import 'player_bar.dart';
 import 'settings_page.dart';
 import 'sidebar.dart';
 import 'widgets.dart';
+import '../demo/demo_ui.dart';
+import '../env.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.account});
@@ -34,8 +35,15 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onKey);
     context.read<LibraryStore>().load();
+    if (webDemo) {
+      final player = context.read<PlayerController>();
+      Api.instance.playlist('RDmix1').then((c) => player.cueList(c.tracks));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showDemoWelcome(context);
+      });
+    }
     // Depuración: MILIAN_MUSIC_START=settings | search | playlist:<id> | album:<id> | artist:<id>
-    final start = Platform.environment['MILIAN_MUSIC_START'];
+    final start = env('MILIAN_MUSIC_START');
     if (start != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final (kind, id) = start.contains(':')
@@ -491,6 +499,7 @@ class _TopBarState extends State<_TopBar> {
             ),
           ),
           const Spacer(),
+          if (webDemo) ...[const DemoDownloadButton(), const SizedBox(width: 8)],
           ValueListenableBuilder<String>(
             valueListenable: AppNav.section,
             builder: (context, section, _) => _RoundBtn(
@@ -527,11 +536,13 @@ class _TopBarState extends State<_TopBar> {
                 child: Text('Temas y ajustes'),
               ),
               const PopupMenuItem(value: 'about', child: Text('Acerca de')),
-              const PopupMenuDivider(),
-              const PopupMenuItem(
-                value: 'logout',
-                child: Text('Desconectar cuenta'),
-              ),
+              if (!webDemo) ...[
+                const PopupMenuDivider(),
+                const PopupMenuItem(
+                  value: 'logout',
+                  child: Text('Desconectar cuenta'),
+                ),
+              ],
             ],
             child: Container(
               padding: const EdgeInsets.all(3),

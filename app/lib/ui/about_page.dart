@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../demo/demo_ui.dart';
 import '../theme.dart';
 import 'anim.dart';
 import 'widgets.dart';
@@ -22,7 +21,7 @@ class AboutPage extends StatelessWidget {
     (Icons.work_outline_rounded, 'LinkedIn', 'https://www.linkedin.com/in/jose-de-jesus-milian-rivera-651914327/'),
   ];
 
-  static void _open(String url) => Process.run('xdg-open', [url]);
+  static void _open(String url) => openUrl(url);
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +50,7 @@ class AboutPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Text('Música', style: tt.headlineMedium),
+            Text('Milian Music', style: tt.headlineMedium),
             const SizedBox(height: 4),
             Text('Versión $appVersion · Cliente de escritorio para YouTube Music',
                 style: TextStyle(color: pal.textMuted)),

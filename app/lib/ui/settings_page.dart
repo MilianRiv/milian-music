@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../settings.dart';
+import '../env.dart';
 import '../theme.dart';
 import 'about_page.dart';
 import 'sidebar.dart';
@@ -30,7 +31,7 @@ class SettingsPage extends StatelessWidget {
       children: [
         Text('Ajustes', style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 4),
-        Text('Todo se guarda al instante en ~/.config/milian-music/settings.json',
+        Text(webDemo ? 'En la app de escritorio todo se guarda al instante en ~/.config/milian-music/settings.json' : 'Todo se guarda al instante en ~/.config/milian-music/settings.json',
             style: TextStyle(color: pal.textMuted)),
 
         // ---------------- temas ----------------
@@ -194,12 +195,12 @@ class SettingsPage extends StatelessWidget {
           _Group(children: [
             _Row(
               title: account.name,
-              subtitle: 'Conectada con YouTube Music',
+              subtitle: webDemo ? 'Demo sin cuenta: catálogo de prueba' : 'Conectada con YouTube Music',
               leading: CircleAvatar(
                 radius: 20,
                 backgroundImage: account.photo != null ? NetworkImage(account.photo!) : null,
               ),
-              trailing: OutlinedButton(onPressed: account.logout, child: const Text('Desconectar')),
+              trailing: webDemo ? null : OutlinedButton(onPressed: account.logout, child: const Text('Desconectar')),
             ),
           ]),
         ],

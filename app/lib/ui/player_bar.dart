@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -14,6 +13,7 @@ import '../settings.dart';
 import '../theme.dart';
 import 'anim.dart';
 import 'widgets.dart';
+import '../env.dart';
 
 enum RightPanelTab { playing, queue, lyrics }
 
@@ -777,7 +777,7 @@ class FullscreenPlayer extends StatefulWidget {
 
 class _FullscreenPlayerState extends State<FullscreenPlayer> {
   // Depuración: MILIAN_MUSIC_FS=queue|lyrics abre ese panel al entrar.
-  _FsSide _side = _FsSide.values.asNameMap()[Platform.environment['MILIAN_MUSIC_FS']] ?? _FsSide.none;
+  _FsSide _side = _FsSide.values.asNameMap()[env('MILIAN_MUSIC_FS')] ?? _FsSide.none;
   bool _chrome = true;
   Timer? _idle;
   late final PlayerController _c = context.read<PlayerController>();

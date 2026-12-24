@@ -2,6 +2,8 @@
 
 **Cliente de escritorio para YouTube Music en Linux**, hecho con Flutter. Usa tu propia cuenta (biblioteca, "Me gusta", mixes, podcasts) con una interfaz tipo Spotify, temas personalizables, letras, videoclips y controles multimedia del sistema.
 
+**[▶ Probar la demo en el navegador](https://milianriv.github.io/milian-music/)** · [Descargar para Linux](../../releases/latest)
+
 ![Inicio](docs/screenshots/inicio.png)
 
 > Proyecto personal y sin fines comerciales. No está afiliado a Google ni a YouTube. Usa APIs no oficiales; consulta el [aviso](#aviso).
@@ -155,7 +157,12 @@ install.sh · run.sh · scripts/package.sh
 cd app && flutter run -d linux          # recarga en caliente; el backend se arranca solo
 cd app && flutter analyze
 ./scripts/package.sh                    # genera dist/milian-music-<versión>-linux-x64.tar.gz
+./scripts/build-demo.sh                 # genera la demo web en dist/demo-web/
 ```
+
+### Demo web
+
+La [demo](https://milianriv.github.io/milian-music/) es la misma app compilada para la web (`kIsWeb`). En vez del backend de Python usa un backend simulado (`app/lib/demo/`) con un catálogo inventado. La música se sintetiza y las portadas se dibujan con los scripts de `scripts/demo/` (requieren Pillow y ffmpeg), así que no incluye contenido de YouTube ni de terceros. Se publica en la rama `gh-pages`.
 
 Variables útiles:
 
@@ -195,6 +202,8 @@ Licencia [MIT](LICENSE).
 ## English
 
 **Milian Music** is a Linux desktop client for YouTube Music built with Flutter, with a local Python backend (ytmusicapi + yt-dlp). It uses your own account: home feed, library, likes, podcasts, lyrics and official music videos. The UI is Spotify-style, with 14 themes (including live [Omarchy](https://omarchy.org) theme sync), 4 layouts, MPRIS media keys and preloaded playback (about 50 ms track changes).
+
+**Live demo:** https://milianriv.github.io/milian-music/ (same UI running in the browser with a made-up catalog and generated music).
 
 **Install:** download the release tarball, then run `./install.sh` and `./run.sh`. To build from source, `./install.sh` also compiles the app with Flutter. You need Python 3.10+ and libmpv; deno or node is recommended.
 

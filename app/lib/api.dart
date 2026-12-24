@@ -1,17 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'demo/demo_backend.dart';
+import 'env.dart';
 
 /// Puerto del backend local (YTM_PORT permite un backend aislado para pruebas).
-final backendPort = int.tryParse(Platform.environment['YTM_PORT'] ?? '') ?? 8765;
+final backendPort = int.tryParse(env('YTM_PORT') ?? '') ?? 8765;
 final backendBase = 'http://127.0.0.1:$backendPort';
-final _debugApi = Platform.environment['MILIAN_MUSIC_DEBUG'] != null;
+final _debugApi = env('MILIAN_MUSIC_DEBUG') != null;
 
 /// Modo demo (capturas): oculta nombre, foto y dueños de playlists.
-final demoMode = Platform.environment['MILIAN_MUSIC_DEMO'] != null;
+final demoMode = env('MILIAN_MUSIC_DEMO') != null;
 
 /// Mensaje para la pantalla de conexión si el backend no está instalado.
 String? backendProblem;
@@ -244,6 +245,7 @@ class Api {
   Future<void>? _restarting;
 
   Future<dynamic> _send(String method, String path, Map<String, String>? query, {bool retried = false}) async {
+    if (webDemo) return DemoBackend.instance.handle(method, path, query);
     final uri = Uri.parse('$backendBase$path').replace(queryParameters: query);
     final http.Response res;
     final sw = Stopwatch()..start();
@@ -359,6 +361,7 @@ class Api {
   /// Pide al backend que resuelva ya el audio de estas canciones, para que
   /// empiecen al instante cuando se reproduzcan.
   void prefetch(Iterable<String> ids) {
+    if (webDemo) return;
     final now = DateTime.now();
     final fresh = ids
         .where((id) => _prefetched[id] == null || now.difference(_prefetched[id]!) > const Duration(hours: 3))
@@ -399,6 +402,7 @@ class Api {
 
   /// Precarga el videoclip (en modo video).
   void prefetchVideo(Iterable<String> ids) {
+    if (webDemo) return;
     final fresh = ids.where(_prefetchedVideo.add).take(3).toList();
     if (fresh.isEmpty) return;
     final uri = Uri.parse('$backendBase/prefetch').replace(queryParameters: {'ids': fresh.join(','), 'video': 'true'});

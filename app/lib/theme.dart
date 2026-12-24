@@ -2,7 +2,9 @@ import 'dart:io';
 import 'dart:ui' show lerpDouble;
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'env.dart';
 
 /// Colores semánticos de la app. Todas las pantallas leen de aquí
 /// (vía `context.pal`), nunca colores fijos.
@@ -201,7 +203,7 @@ AppPalette paletteFromBase({
 // ---------------------------------------------------------------------------
 
 class OmarchyTheme {
-  static final _home = Platform.environment['HOME'] ?? '';
+  static final _home = env('HOME') ?? '';
   static String get colorsPath => '$_home/.local/state/omarchy/current/theme/colors.toml';
   static String get namePath => '$_home/.local/state/omarchy/current/theme.name';
 
@@ -291,7 +293,8 @@ class CoverColors {
     try {
       final small = url.replaceAll(RegExp(r'=w\d+-h\d+'), '=w120-h120');
       final scheme = await ColorScheme.fromImageProvider(
-        provider: CachedNetworkImageProvider(small),
+        // En la web, CachedNetworkImageProvider no termina de resolver aquí.
+        provider: kIsWeb ? NetworkImage(small) : CachedNetworkImageProvider(small),
         brightness: Brightness.dark,
       );
       final c = scheme.primary;

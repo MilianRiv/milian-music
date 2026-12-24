@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'theme.dart';
+import 'env.dart';
 
 /// Interfaces (distribuciones de pantalla) disponibles.
 enum AppLayout {
@@ -23,7 +24,7 @@ class AppSettings extends ChangeNotifier {
   AppSettings._();
   static final instance = AppSettings._();
 
-  static final _dir = '${Platform.environment['HOME']}/.config/milian-music';
+  static final _dir = '${env('HOME')}/.config/milian-music';
   static File get _file => File('$_dir/settings.json');
 
   // ---- preferencias persistidas ----
@@ -53,6 +54,12 @@ class AppSettings extends ChangeNotifier {
   String _omarchyStamp = '';
 
   Future<void> load() async {
+    if (webDemo) {
+      // Demo web: sin archivos ni fuentes del sistema; tema que cambia con la portada.
+      themeId = 'dynamic';
+      font = 'default';
+      return;
+    }
     _readFile();
     _omarchyPalette = OmarchyTheme.load();
     _omarchyStamp = OmarchyTheme.stamp();
